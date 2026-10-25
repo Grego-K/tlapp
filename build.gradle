@@ -10,6 +10,7 @@ version = '0.0.1-SNAPSHOT'
 java {
 	toolchain {
 		languageVersion = JavaLanguageVersion.of(21)
+		vendor = JvmVendorSpec.AMAZON
 	}
 }
 
@@ -18,19 +19,29 @@ repositories {
 }
 
 dependencies {
+	// Web & Data JPA
 	implementation 'org.springframework.boot:spring-boot-starter-web'
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 
 	// PostgreSQL Database Driver
 	runtimeOnly 'org.postgresql:postgresql'
 
-	// Flyway for database migrations
+	// Flyway Spring Boot Starter & Dependencies
+	implementation 'org.springframework.boot:spring-boot-starter-flyway'
 	implementation 'org.flywaydb:flyway-core'
 	implementation 'org.flywaydb:flyway-database-postgresql'
 
 	// Hibernate Spatial for PostGIS support (Polygon, Geometry types)
 	implementation 'org.hibernate.orm:hibernate-spatial'
 
+	// Lombok
+	compileOnly 'org.projectlombok:lombok'
+	annotationProcessor 'org.projectlombok:lombok'
+
+	// Security
+	implementation 'org.springframework.boot:spring-boot-starter-security'
+
+	// Testing
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
