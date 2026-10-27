@@ -1,58 +1,93 @@
 package gr.terralink.tlapp.model;
 
+import gr.terralink.tlapp.core.enums.GenderType;
+import gr.terralink.tlapp.core.enums.Role;
 import jakarta.persistence.*;
-import java.time.LocalDateTime;
+import lombok.*;
+import lombok.experimental.SuperBuilder;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+
+import java.time.LocalDate;
+import java.util.Collection;
+import java.util.List;
 
 @Entity
 @Table(name = "users")
-public class User {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@SuperBuilder
+public class User extends AbstractEntity implements UserDetails {
 
     @Column(nullable = false, unique = true)
-    private String email;
+    private String email; // Χρησιμοποιείται ως username για το Spring Security
 
     @Column(nullable = false)
-    private String passwordHash;
+    private String passwordHash; // Αποθηκευμένος κωδικός (encrypted)
+
+    @Column(nullable = false)
+    private String firstname;
+
+    @Column(nullable = false)
+    private String lastname;
+
+    @Column(nullable = false, unique = true)
+    private String vat; // ΑΦΜ
+
+    private String fatherName;
+    private String motherName;
+    private String fatherLastname;
+    private String motherLastname;
+    private LocalDate dateOfBirth;
+
+    @Enumerated(EnumType.STRING)
+    private GenderType gender;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Role role;
 
+    @Builder.Default
     @Column(nullable = false)
-    private boolean active = true;
+    private Boolean isActive = true;
 
-    @Column(nullable = false, updatable = false)
-    private LocalDateTime createdAt = LocalDateTime.now();
+    // --- Spring Security UserDetails Methods ---
 
-    public enum Role {
-        ADMIN,
-        FARMER,
-        AGRONOMIST,
-        COOPERATIVE
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
     }
 
-    public User() {
+    @Override
+    public String getPassword() {
+        return passwordHash;
     }
 
-    // Getters and Setters
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    @Override
+    public String getUsername() {
+        return email;
+    }
 
-    public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
+    @Override
+    public boolean isAccountNonExpired() {
+        return true;
+    }
 
-    public String getPasswordHash() { return passwordHash; }
-    public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
+    @Override
+    public boolean isAccountNonLocked() {
+        return true;
+    }
 
-    public Role getRole() { return role; }
-    public void setRole(Role role) { this.role = role; }
+    @Override
+    public boolean isCredentialsNonExpired() {
+        return true;
+    }
 
-    public boolean isActive() { return active; }
-    public void setActive(boolean active) { this.active = active; }
-
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    @Override
+    public boolean isEnabled() {
+        return isActive != null && isActive;
+    }
 }
